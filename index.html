@@ -153,6 +153,17 @@ sup a:hover{text-decoration:underline}
 .ph{aspect-ratio:3/4;border-radius:18px;overflow:hidden}
 .onbox .tag{font-weight:600;color:#fff;font-size:18px}
 
+/* the box in 3D */
+@media (min-width:861px){.model .split{grid-template-columns:1fr 1.1fr}}
+.box3d{position:relative;height:clamp(460px,52vw,720px)}
+.box3d>img{position:absolute;inset:0;object-fit:contain;background:none}
+.box3d.live>img{display:none}
+.box3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.box3d canvas:active{cursor:grabbing}
+.box3d .ver{position:absolute;right:11%;bottom:11%;z-index:1;font-size:13px;font-weight:500;line-height:1;color:var(--muted);pointer-events:none}
+.model a.u{color:var(--red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.roundel.bx svg{width:46%;transform:none;color:var(--gold)}
+
 /* bornhack */
 .born{background:var(--navy);color:#fff}
 .frag-born{width:450px;right:40px;top:16px}
@@ -428,6 +439,20 @@ const HERO_TIMING = { holdOriginal: 2500, holdLost: 5000, holdChaos: 5000, glitc
   </div>
 </section>
 
+<section class="model" id="in-3d">
+  <div class="wrap split">
+    <div>
+      <h2>The box in 3D</h2>
+      <p class="lede">A 3D model of the postbox with the new logo. The size comes from the auction listings: about 78 cm high, 44.5 cm wide and 34 cm deep. Drag it to turn it around.</p>
+      <p class="body">The model can be downloaded as an <a class="u" href="assets/chaos-postbox.stl" download>STL file</a> for 3D printing, in millimetres at full size, so scale it down first.</p>
+    </div>
+    <div class="box3d" data-postbox3d><img src="assets/box-front.jpg" alt="The postbox with the new logo" loading="lazy"><span class="ver">v1</span></div>
+  </div>
+</section>
+<script>
+(function(){var el=document.querySelector('[data-postbox3d]');if(!el)return;function go(){var s=document.createElement('script');s.src='assets/postbox3d.js';document.body.appendChild(s)}if(!('IntersectionObserver' in window))return go();var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'600px'});io.observe(el)})();
+</script>
+
 <section class="born" id="bornhack">
   <svg class="deco frag-born" viewBox="0 0 700 420" fill="none" aria-hidden="true"><path d="M375.1 81.2A150 150 0 0 1 571.3 -21.0" stroke="#e8192c" stroke-width="46"/><path d="M362.8 251.0A120 120 0 0 1 209.0 322.8" stroke="#fcd214" stroke-width="40"/><path d="M562.4 433.4A110 110 0 0 1 504.7 275.0" stroke="#2ea444" stroke-width="38"/><path d="M165.0 -17.9A90 90 0 0 1 197.9 105.0" stroke="#0060aa" stroke-width="34"/></svg>
   <div class="wrap">
@@ -468,6 +493,7 @@ const HERO_TIMING = { holdOriginal: 2500, holdLost: 5000, holdChaos: 5000, glitc
       <div class="dl"><span class="roundel c" aria-hidden="true"><svg viewBox="0 0 14175 15100" aria-hidden="true"><use href="#crest"/></svg><svg viewBox="0 0 548.03149 172.37448" aria-hidden="true"><use href="#lost"/></svg></span><span class="t"><b>Logo with lettering</b><span class="fm"><a href="assets/crest-with-lost.svg" download aria-label="Logo with lettering, SVG">SVG</a><span aria-hidden="true">|</span><a href="assets/crest-with-lost.png" download aria-label="Logo with lettering, PNG">PNG</a></span></span></div>
       <div class="dl"><span class="roundel w" aria-hidden="true"><svg viewBox="0 0 735.46 172.4" aria-hidden="true"><use href="#chaos"/></svg></span><span class="t"><b>CHAOS lettering</b><span class="fm"><a href="assets/chaos-lettering.svg" download aria-label="CHAOS lettering, SVG">SVG</a><span aria-hidden="true">|</span><a href="assets/chaos-lettering.png" download aria-label="CHAOS lettering, PNG">PNG</a></span></span></div>
       <div class="dl"><span class="roundel pn" aria-hidden="true"><svg viewBox="0 0 702.81 114.5" aria-hidden="true"><use href="#chaospost"/></svg></span><span class="t"><b>chaospost lettering</b><span class="fm"><a href="assets/chaospost-lettering.svg" download aria-label="chaospost lettering, SVG">SVG</a><span aria-hidden="true">|</span><a href="assets/chaospost-lettering.png" download aria-label="chaospost lettering, PNG">PNG</a></span></span></div>
+      <div class="dl"><span class="roundel bx" aria-hidden="true"><svg viewBox="0 0 44.5 78" aria-hidden="true"><path fill="currentColor" d="M0 78V20.5C0 9 10 0 22.25 0S44.5 9 44.5 20.5V78Z"/></svg></span><span class="t"><b>Postbox 3D model</b><span class="fm"><a href="assets/chaos-postbox.stl" download aria-label="Postbox 3D model, STL">STL</a></span></span></div>
     </div>
   </div>
 </section>

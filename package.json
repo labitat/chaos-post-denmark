@@ -1,0 +1,12 @@
+{
+  "name": "chaos-post-denmark",
+  "private": true,
+  "description": "Build for the 3D postbox on the one pager. The page itself needs no build.",
+  "scripts": {
+    "build:box": "esbuild src/postbox3d.js --bundle --minify --format=iife --loader:.svg=text --loader:.jpg=dataurl --outfile=assets/postbox3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
