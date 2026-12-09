@@ -6,7 +6,17 @@
 <title>Chaos Post postboxes</title>
 <meta name="description" content="How a couple of retired Danish postboxes got a Chaos Post logo. Made at Labitat, Copenhagen.">
 <meta name="theme-color" content="#e8192c">
-<link rel="icon" href="assets/logo-round.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chaos Post Denmark">
+<meta property="og:description" content="How a couple of retired Danish postboxes got a Chaos Post logo. Made at Labitat, Copenhagen.">
+<meta property="og:image" content="assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pirate posthorn crest in yellow with CHAOS lettering in white, on red">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -184,6 +194,8 @@ footer{padding:56px 0 72px;font-size:17px;color:var(--muted)}
 footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:90px}
 footer ol{list-style:none}
 footer a{color:var(--red)}
+footer .labitat{grid-column:2;margin-top:-58px;justify-self:start;display:block;line-height:0}
+footer .labitat img{display:block;width:72px;height:auto}
 :target{scroll-margin-top:24px}
 
 /* tablet */
@@ -258,6 +270,7 @@ footer a{color:var(--red)}
   .dl .fm{font-size:17px;gap:8px}
   .files{padding-bottom:72px}
   footer .wrap{grid-template-columns:1fr;gap:20px}
+  footer .labitat{grid-column:1;margin-top:8px}
   footer{font-size:16px;padding:40px 0 56px}
 }
 
@@ -466,6 +479,7 @@ const HERO_TIMING = { holdOriginal: 2500, holdLost: 5000, holdChaos: 5000, glitc
     <li id="ref-2">[2] Chaos Post: <a href="https://chaospost.de/">chaospost.de</a></li>
   </ol>
   <p>Logo and photos by Revillo (a.k.a. Ed). Made at Labitat, Copenhagen. This is a parody and has nothing to do with any postal service.</p>
+  <a class="labitat" href="https://labitat.dk/" aria-label="Labitat"><img src="assets/labitat-logo.svg" alt="Labitat" width="72" height="69"></a>
 </div></footer>
 </body>
 </html>
