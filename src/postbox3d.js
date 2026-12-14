@@ -153,7 +153,12 @@ export function buildPostbox() {
 
   // Rounded rim along the sides and the arch (the edge of the lift-off
   // cover). It stops at the bottom, where the door frame meets the base.
-  const rimShape = new THREE.Shape([...arcSide(0.55, 0.45), ...arcSide(1.05, 0.45).reverse()]);
+  // It turns the bottom corners and runs along the base up to the door frame.
+  const RX = 16.2 + 0.45;
+  const rimShape = new THREE.Shape([
+    new THREE.Vector2(RX, 0.45), ...arcSide(0.55, 0.45), new THREE.Vector2(-RX, 0.45),
+    new THREE.Vector2(-RX, 0.95), ...arcSide(1.05, 0.95).reverse(), new THREE.Vector2(RX, 0.95),
+  ]);
   const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.45, bevelSize: 0.45, bevelSegments: 6, curveSegments: 12 });
   rimGeo.translate(0, 0, FRONT - 0.05);
   body.add(new THREE.Mesh(rimGeo, red));
