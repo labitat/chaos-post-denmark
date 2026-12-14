@@ -168,39 +168,39 @@ export function buildPostbox() {
   // no lip, a cheek at each end flush with it, and the flap between them
   // running right up under the top (no visible gap). Profiles are drawn as
   // (out from the face, height).
-  const HT = 56.8, HB = 45.4, HW = 36.6, P = 5.0;   // top, bottom, width, reach
+  const HT = 56.8, HB = 45.4, HW = 36.6, P = 1.8;   // top, bottom, width, reach (Ed: about a third of the first guess)
   const hood = new THREE.Group();
   hood.position.z = FRONT;
   // a plain sloped plate with a rounded front edge: no turned-down lip
   const roof = new THREE.Shape();
   roof.moveTo(0, HT);
-  roof.lineTo(P - 0.3, HT - 1.5);
-  roof.quadraticCurveTo(P + 0.05, HT - 1.62, P - 0.05, HT - 1.9);
-  roof.quadraticCurveTo(P - 0.15, HT - 2.05, P - 0.4, HT - 1.95);
+  roof.lineTo(P - 0.3, HT - 0.7);
+  roof.quadraticCurveTo(P + 0.05, HT - 0.82, P - 0.05, HT - 1.1);
+  roof.quadraticCurveTo(P - 0.15, HT - 1.25, P - 0.4, HT - 1.15);
   roof.lineTo(0, HT - 0.45);
   const roofGeo = profile(roof, HW - 0.4);                              // ends flush with the cheeks' outer faces
   hood.add(new THREE.Mesh(roofGeo, red));
   // The flap is one piece with its lip and stays between the cheeks across
-  // its whole width. Only the lip's edge comes forward past the frame. It hangs from a pin under the roof; you hold the scooped
-  // lip from below and flip the whole thing up.
+  // its whole width. Only the lip's edge comes forward past the frame. It
+  // hangs from a pin under the roof; you hold the scooped lip from below and flip the whole thing up.
   const flap = new THREE.Group();
-  const Q = P - 0.75;                                                  // the panel sits back from the cheek fronts
-  const flapTop = HT - 1.25, flapBottom = HB + 2.2, FW = HW - 2.0;
-  const panel = rbox(FW, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, Q - 1.4);
+  const Q = P - 0.5;                                                   // the panel sits back from the cheek fronts
+  const flapTop = HT - 0.8, flapBottom = HB + 2.2, FW = HW - 2.0;
+  const panel = rbox(FW, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, Q - 0.8);
   panel.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
   flap.add(panel);
   const lip = new THREE.Shape();
   const L = P - 0.2;                                                   // the lip's edge comes a little past the frame, forwards only
-  lip.moveTo(Q - 1.25, HB + 2.6);
-  lip.quadraticCurveTo(Q - 1.0, HB + 1.2, L + 0.3, HB + 1.05);        // scoops out
+  lip.moveTo(Q - 0.65, HB + 2.6);
+  lip.quadraticCurveTo(Q - 0.5, HB + 1.2, L + 0.3, HB + 1.05);        // scoops out
   lip.quadraticCurveTo(L + 0.6, HB + 0.9, L + 0.6, HB + 0.55);        // rounded edge
   lip.quadraticCurveTo(L + 0.6, HB, L + 0.05, HB);
   lip.quadraticCurveTo(L - 0.45, HB, L - 0.45, HB + 0.5);
-  lip.quadraticCurveTo(Q - 1.3, HB + 0.8, Q - 1.6, HB + 2.4);
+  lip.quadraticCurveTo(Q - 0.8, HB + 0.8, Q - 1.0, HB + 2.4);
   flap.add(new THREE.Mesh(profile(lip, FW), red));             // same width as the panel, never wider
   hood.add(flap);
   const cheek = new THREE.Shape([
-    new THREE.Vector2(0, HB + 0.3), new THREE.Vector2(P - 0.2, HB + 0.3), new THREE.Vector2(P - 0.2, HT - 1.75), new THREE.Vector2(0, HT - 0.3),
+    new THREE.Vector2(0, HB + 0.3), new THREE.Vector2(P - 0.2, HB + 0.3), new THREE.Vector2(P - 0.2, HT - 0.95), new THREE.Vector2(0, HT - 0.3),
   ]);
   for (const s of [-1, 1]) {
     const c = new THREE.Mesh(profile(cheek, 0.7), red);
