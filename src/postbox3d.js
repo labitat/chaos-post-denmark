@@ -25,7 +25,7 @@ const W = 44.5;          // width
 const D = 34;            // depth
 const FEET = 3;          // feet under the box
 const H = 78 - FEET;     // body height
-const ARCH = 20;         // height of the rounded top
+const ARCH = 22;         // height of the rounded top, close to a half circle
 const FRONT = D / 2;     // z of the front face
 
 const RED = 0xb5121f;
@@ -35,8 +35,8 @@ const GOLD = 0xd9a441;
 // ---- helpers -------------------------------------------------------------
 
 // Outline of the box seen from the front: straight sides and a rounded top.
-// A superellipse gives the slightly square shoulders of the real box.
-function outline(inset = 0, n = 2.5, steps = 128) {
+// Nearly a half circle, with a touch of superellipse in the shoulders.
+function outline(inset = 0, n = 2.1, steps = 128) {
   const hw = W / 2 - inset;
   const bottom = inset;
   const springY = H - ARCH;          // where the sides start to curve
@@ -157,16 +157,15 @@ export function buildPostbox() {
 
   // Rounded rim along the sides and the arch (the edge of the lift-off
   // cover). It stops at the bottom, where the door frame meets the base.
-  const rimShape = new THREE.Shape([...arcSide(1.0, 0.9), ...arcSide(2.2, 0.9).reverse()]);
-  const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 6, curveSegments: 12 });
-  rimGeo.translate(0, 0, FRONT - 0.2);
+  const rimShape = new THREE.Shape([...arcSide(0.55, 0.45), ...arcSide(1.05, 0.45).reverse()]);
+  const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.45, bevelSize: 0.45, bevelSegments: 6, curveSegments: 12 });
+  rimGeo.translate(0, 0, FRONT - 0.05);
   body.add(new THREE.Mesh(rimGeo, red));
 
   // Letter slot hood, measured from the Dec 2026 photos (ratios taken from
   // a straight-on shot, so perspective cancels out). Side profile, front to
   // back: a roof that slopes down towards the front and turns down into a
-  // short flange; the slot as a dark gap under it; the flap set back; and a
-  // bottom lip that angles out and ends in a rounded edge. Cheeks close the
+  // short flange; the slot as a dark gap under it; then the flap. Cheeks close the
   // ends. Profiles are drawn as (out from the face, height).
   const HT = 56.8, HB = 45.4, HW = 36.6, P = 5.0;   // top, bottom, width, reach
   const hood = new THREE.Group();
@@ -182,18 +181,25 @@ export function buildPostbox() {
   roof.lineTo(0, HT - 0.5);
   hood.add(new THREE.Mesh(profile(roof, HW), red));
   hood.add(rbox(HW - 2.2, HT - HB - 2.6, 0.3, 0.1, black, 0, (HT + HB) / 2 + 0.4, 0.6)); // dark inside
+  // The flap is one piece with its lip: you hold the rounded lip from below
+  // and flip the whole thing up. The panel hangs between the cheeks, the
+  // lip angles out under them and ends in a rounded edge.
+  const flap = new THREE.Group();
   const flapTop = HT - 2.7, flapBottom = HB + 2.2;
-  const flap = rbox(HW - 2.0, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, P - 1.4);
-  flap.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
-  hood.add(flap);
+  const panel = rbox(HW - 2.0, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, P - 1.4);
+  panel.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
+  flap.add(panel);
   const lip = new THREE.Shape();
-  lip.moveTo(0, HB);
-  lip.lineTo(P - 0.1, HB);
-  lip.quadraticCurveTo(P + 0.55, HB, P + 0.55, HB + 0.6);              // rounded edge
-  lip.quadraticCurveTo(P + 0.55, HB + 1.05, P + 0.15, HB + 1.15);
-  lip.lineTo(P - 1.2, HB + 2.4);                                      // angled top, rising back
-  lip.lineTo(0, HB + 2.4);
-  hood.add(new THREE.Mesh(profile(lip, HW + 0.2), red));
+  lip.moveTo(P - 1.25, HB + 2.5);
+  lip.lineTo(P + 0.3, HB + 1.05);                                     // angled out
+  lip.quadraticCurveTo(P + 0.6, HB + 0.9, P + 0.6, HB + 0.55);        // rounded edge
+  lip.quadraticCurveTo(P + 0.6, HB, P + 0.05, HB);
+  lip.quadraticCurveTo(P - 0.45, HB, P - 0.45, HB + 0.5);
+  lip.quadraticCurveTo(P - 0.45, HB + 0.8, P - 0.25, HB + 1.0);
+  lip.lineTo(P - 1.6, HB + 2.25);
+  flap.add(new THREE.Mesh(profile(lip, HW + 0.2), red));
+  hood.add(flap);
+  hood.add(rbox(HW - 0.4, 0.5, P - 1.9, 0.15, red, 0, HB + 1.7, (P - 1.9) / 2)); // sill behind the lip
   const cheek = new THREE.Shape([
     new THREE.Vector2(0, HB + 1.6), new THREE.Vector2(P - 0.6, HB + 1.6), new THREE.Vector2(P - 0.6, HT - 1.3), new THREE.Vector2(0, HT - 0.6),
   ]);
