@@ -52,6 +52,43 @@ function outline(inset = 0, n = 2.5, steps = 128) {
   return pts;
 }
 
+// The sides and arch of the outline only, bottom corner to bottom corner,
+// for shapes that stay open at the base (the rim).
+function arcSide(inset, bottom) {
+  const hw = W / 2 - inset;
+  return [new THREE.Vector2(hw, bottom), ...outline(inset).slice(2), new THREE.Vector2(-hw, bottom)];
+}
+
+// A side profile drawn as (out from the face, height), extruded across the
+// box, centred on x. Small bevel to soften the cut ends.
+function profile(shape, width) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: width - 0.3, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelSegments: 2, curveSegments: 10 });
+  g.rotateY(-Math.PI / 2);
+  g.translate((width - 0.3) / 2, 0, 0);
+  return g;
+}
+
+// Picture-frame moulding: rings of the frame rectangle, each inset by a
+// fraction of the rail width at a height z; neighbouring rings are joined,
+// which gives mitred corners for free.
+function moulding(f, rings) {
+  const ring = ([k, z]) => {
+    const x0 = f.x0 + k * f.l, x1 = f.x1 - k * f.r, y0 = f.y0 + k * f.b, y1 = f.y1 - k * f.t;
+    return [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+  };
+  const rs = rings.map(ring), pos = [];
+  for (let i = 0; i < rs.length - 1; i++) {
+    for (let j = 0; j < 4; j++) {
+      const a = rs[i][j], b = rs[i][(j + 1) % 4], c = rs[i + 1][(j + 1) % 4], d = rs[i + 1][j];
+      pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 function rect(x0, y0, x1, y1) {
   return [new THREE.Vector2(x0, y0), new THREE.Vector2(x1, y0), new THREE.Vector2(x1, y1), new THREE.Vector2(x0, y1)];
 }
@@ -110,64 +147,91 @@ export function buildPostbox() {
   box.add(body);
 
   // Body: the front outline pushed back to full depth, with soft edges.
-  const bevel = 0.7;
+  const bevel = 1.0;
   const bodyShape = new THREE.Shape(outline(bevel));
   const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
-    depth: D - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 12,
+    depth: D - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 5, curveSegments: 12,
   });
   bodyGeo.translate(0, 0, -D / 2 + bevel);
   body.add(new THREE.Mesh(bodyGeo, red));
 
-  // Raised lip around the front edge.
-  const lip = new THREE.Shape(outline(0.35));
-  lip.holes.push(new THREE.Path(outline(1.9)));
-  const lipGeo = new THREE.ExtrudeGeometry(lip, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 2 });
-  lipGeo.translate(0, 0, FRONT - 0.1);
-  body.add(new THREE.Mesh(lipGeo, red));
+  // Rounded rim along the sides and the arch (the edge of the lift-off
+  // cover). It stops at the bottom, where the door frame meets the base.
+  const rimShape = new THREE.Shape([...arcSide(1.0, 0.9), ...arcSide(2.2, 0.9).reverse()]);
+  const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 6, curveSegments: 12 });
+  rimGeo.translate(0, 0, FRONT - 0.2);
+  body.add(new THREE.Mesh(rimGeo, red));
 
-  // Letter slot hood, from the 2026-12 photos of the Labitat box: a roof with
-  // a short front flange, the slot as a dark gap under it, the flap hanging
-  // back behind the face, a rounded bottom rail and a cheek at each end.
-  const HT = 56.2, HB = 45.6, HW = 36.8, P = 5.0;  // top, bottom, width, reach
+  // Letter slot hood, measured from the Dec 2026 photos (ratios taken from
+  // a straight-on shot, so perspective cancels out). Side profile, front to
+  // back: a roof that slopes down towards the front and turns down into a
+  // short flange; the slot as a dark gap under it; the flap set back; and a
+  // bottom lip that angles out and ends in a rounded edge. Cheeks close the
+  // ends. Profiles are drawn as (out from the face, height).
+  const HT = 56.8, HB = 45.4, HW = 36.6, P = 5.0;   // top, bottom, width, reach
   const hood = new THREE.Group();
   hood.position.z = FRONT;
-  hood.add(rbox(HW, 0.5, P, 0.2, red, 0, HT - 0.25, P / 2));              // roof
-  hood.add(rbox(HW, 1.9, 0.5, 0.2, red, 0, HT - 0.95, P - 0.25));          // front flange
-  hood.add(rbox(HW - 2.2, HT - HB - 0.6, 0.3, 0.1, black, 0, (HT + HB) / 2, 0.6)); // dark inside
-  const flap = rbox(HW - 2.2, 6.0, 0.4, 0.15, red, 0, 50.6, P - 1.5);
-  flap.rotation.x = -Math.atan2(0.5, 6.0);                                 // top edge further in
+  const roof = new THREE.Shape();
+  roof.moveTo(0, HT);
+  roof.lineTo(P - 0.45, HT - 0.7);                                    // the slight slope on top
+  roof.quadraticCurveTo(P, HT - 0.77, P, HT - 1.2);                   // rounded front edge
+  roof.lineTo(P, HT - 2.0);
+  roof.quadraticCurveTo(P, HT - 2.15, P - 0.2, HT - 2.15);
+  roof.lineTo(P - 0.4, HT - 2.15);
+  roof.lineTo(P - 0.4, HT - 1.15);
+  roof.lineTo(0, HT - 0.5);
+  hood.add(new THREE.Mesh(profile(roof, HW), red));
+  hood.add(rbox(HW - 2.2, HT - HB - 2.6, 0.3, 0.1, black, 0, (HT + HB) / 2 + 0.4, 0.6)); // dark inside
+  const flapTop = HT - 2.7, flapBottom = HB + 2.2;
+  const flap = rbox(HW - 2.0, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, P - 1.4);
+  flap.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
   hood.add(flap);
-  hood.add(rbox(HW, 2.3, P + 0.3, 1.0, red, 0, HB + 1.15, (P + 0.3) / 2)); // bottom rail
-  for (const s of [-1, 1]) hood.add(rbox(1.1, HT - HB, P, 0.3, red, s * (HW / 2 - 0.55), (HT + HB) / 2, P / 2));
+  const lip = new THREE.Shape();
+  lip.moveTo(0, HB);
+  lip.lineTo(P - 0.1, HB);
+  lip.quadraticCurveTo(P + 0.55, HB, P + 0.55, HB + 0.6);              // rounded edge
+  lip.quadraticCurveTo(P + 0.55, HB + 1.05, P + 0.15, HB + 1.15);
+  lip.lineTo(P - 1.2, HB + 2.4);                                      // angled top, rising back
+  lip.lineTo(0, HB + 2.4);
+  hood.add(new THREE.Mesh(profile(lip, HW + 0.2), red));
+  const cheek = new THREE.Shape([
+    new THREE.Vector2(0, HB + 1.6), new THREE.Vector2(P - 0.6, HB + 1.6), new THREE.Vector2(P - 0.6, HT - 1.3), new THREE.Vector2(0, HT - 0.6),
+  ]);
+  for (const s of [-1, 1]) {
+    const c = new THREE.Mesh(profile(cheek, 0.7), red);
+    c.position.x = s * (HW / 2 - 0.55);
+    hood.add(c);
+  }
   body.add(hood);
 
   // POST lettering, painted white.
   const post = new THREE.Mesh(flatSvg(postSvg, 4.4), white);
-  post.position.set(0, 41.8, FRONT + 0.01);
+  post.position.set(0, 40.5, FRONT + 0.01);
   post.userData.paint = true;
   body.add(post);
 
-  // Door: a raised frame with a chamfered edge, and the door sitting a little
-  // lower inside it with a thin shadow gap all round.
-  const frame = new THREE.Shape(rect(-15.7, 2.1, 15.7, 38.1));
-  frame.holes.push(new THREE.Path(rect(-14.6, 3.5, 14.6, 37.0)));
-  const frameGeo = new THREE.ExtrudeGeometry(frame, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 1 });
-  frameGeo.translate(0, 0, FRONT + 0.3);
-  body.add(new THREE.Mesh(frameGeo, red));
-  body.add(rbox(28.4, 33.7, 0.1, 0.02, black, 0, 19.75, FRONT + 0.15));     // gap
-  body.add(rbox(27.8, 33.1, 0.6, 0.15, red, 0, 19.75, FRONT + 0.5));        // door
-  const doorFront = FRONT + 0.8;
+  // Door frame: a mitred moulding that runs down to the base, with a narrow
+  // flat on the outside and a wide face sloping down to the door, which
+  // sits inside it with a thin gap all round.
+  const F = { x0: -16.2, x1: 16.2, y0: 0, y1: 37.0, l: 2.0, r: 2.0, t: 2.1, b: 1.5 };
+  const frameMesh = new THREE.Mesh(moulding(F, [[0, 0], [0, 1.0], [0.08, 1.2], [0.25, 1.25], [1, 0.6], [1, 0.1]]), red);
+  frameMesh.position.z = FRONT;
+  body.add(frameMesh);
+  const dw = F.x1 - F.x0 - F.l - F.r, dh = F.y1 - F.y0 - F.t - F.b, dy = F.y0 + F.b + dh / 2;
+  body.add(rbox(dw, dh, 0.1, 0.02, black, 0, dy, FRONT + 0.1));                 // gap
+  body.add(rbox(dw - 0.3, dh - 0.3, 0.5, 0.12, red, 0, dy, FRONT + 0.25));      // door
+  const doorFront = FRONT + 0.5;
 
   // Collection-day window, then the lock plate with its keyhole.
   const chrome = new THREE.MeshStandardMaterial({ color: 0xcfcfcf, roughness: 0.3, metalness: 0.8 });
-  body.add(rbox(3.3, 3.1, 0.3, 0.12, chrome, 0, 32.7, doorFront + 0.1));
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.4), white);
-  card.position.set(0, 32.7, doorFront + 0.27);
+  body.add(rbox(3.2, 3.4, 0.3, 0.12, chrome, 0, 30.9, doorFront + 0.1));
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.8), white);
+  card.position.set(0, 30.9, doorFront + 0.27);
   card.userData.paint = true;
   body.add(card);
 
-  const LOCK_Y = 29.0;
-  const plate = new THREE.Shape(rect(-1.0, -1.45, 1.0, 1.45));
+  const LOCK_Y = 26.8;
+  const plate = new THREE.Shape(rect(-0.9, -1.5, 0.9, 1.5));
   const kh = new THREE.Path();
   const a = Math.asin(0.14 / 0.33);                                       // where the slot meets the circle
   kh.moveTo(-0.24, -0.85);
@@ -207,9 +271,9 @@ export function buildPostbox() {
   const tex = new THREE.TextureLoader().load(labelJpg);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  body.add(rbox(22.8, 9.4, 0.2, 0.1, new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.4 }), 0, 20.5, doorFront));
+  body.add(rbox(22.8, 9.4, 0.2, 0.1, new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.4 }), 0, 17.7, doorFront));
   const label = new THREE.Mesh(new THREE.PlaneGeometry(22, 8.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3 }));
-  label.position.set(0, 20.5, doorFront + 0.12);
+  label.position.set(0, 17.7, doorFront + 0.12);
   label.userData.paint = true;
   body.add(label);
 
