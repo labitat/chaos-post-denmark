@@ -162,36 +162,29 @@ export function buildPostbox() {
   rimGeo.translate(0, 0, FRONT - 0.05);
   body.add(new THREE.Mesh(rimGeo, red));
 
-  // Letter slot hood, measured from the Dec 2026 photos (ratios taken from
-  // a straight-on shot, so perspective cancels out). Side profile, front to
-  // back: a roof that slopes down towards the front and turns down into a
-  // short flange; the slot as a dark gap under it; then the flap. Cheeks close the
-  // ends. Profiles are drawn as (out from the face, height).
+  // Letter slot, measured from the Dec 2026 photos (ratios taken from a
+  // straight-on shot, so perspective cancels out). A sloped top plate with
+  // no lip, a cheek at each end flush with it, and the flap between them
+  // running right up under the top (no visible gap). Profiles are drawn as
+  // (out from the face, height).
   const HT = 56.8, HB = 45.4, HW = 36.6, P = 5.0;   // top, bottom, width, reach
   const hood = new THREE.Group();
   hood.position.z = FRONT;
+  // a plain sloped plate with a rounded front edge: no turned-down lip
   const roof = new THREE.Shape();
   roof.moveTo(0, HT);
-  roof.lineTo(P - 0.45, HT - 0.7);                                    // the slight slope on top
-  roof.quadraticCurveTo(P, HT - 0.77, P, HT - 1.2);                   // rounded front edge
-  roof.lineTo(P, HT - 2.0);
-  roof.quadraticCurveTo(P, HT - 2.15, P - 0.2, HT - 2.15);
-  roof.lineTo(P - 0.4, HT - 2.15);
-  roof.lineTo(P - 0.4, HT - 1.15);
-  roof.lineTo(0, HT - 0.5);
-  // the roof's ends are cut on a slant: a little narrower at the box face
-  const roofGeo = profile(roof, HW);
-  const rp = roofGeo.attributes.position;
-  for (let i = 0; i < rp.count; i++) rp.setX(i, rp.getX(i) * (1 - 0.035 * (1 - Math.min(Math.max(rp.getZ(i) / P, 0), 1))));
-  roofGeo.computeVertexNormals();
+  roof.lineTo(P - 0.3, HT - 1.5);
+  roof.quadraticCurveTo(P + 0.05, HT - 1.62, P - 0.05, HT - 1.9);
+  roof.quadraticCurveTo(P - 0.15, HT - 2.05, P - 0.4, HT - 1.95);
+  roof.lineTo(0, HT - 0.45);
+  const roofGeo = profile(roof, HW - 0.4);                              // ends flush with the cheeks' outer faces
   hood.add(new THREE.Mesh(roofGeo, red));
-  hood.add(rbox(HW - 2.2, HT - HB - 2.6, 0.3, 0.1, black, 0, (HT + HB) / 2 + 0.4, 0.6)); // dark inside
   // The flap is one piece with its lip and stays between the cheeks across
   // its whole width. Only the lip's edge comes forward past the frame. It hangs from a pin under the roof; you hold the scooped
   // lip from below and flip the whole thing up.
   const flap = new THREE.Group();
   const Q = P - 0.75;                                                  // the panel sits back from the cheek fronts
-  const flapTop = HT - 2.7, flapBottom = HB + 2.2, FW = HW - 2.0;
+  const flapTop = HT - 1.25, flapBottom = HB + 2.2, FW = HW - 2.0;
   const panel = rbox(FW, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, Q - 1.4);
   panel.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
   flap.add(panel);
@@ -206,7 +199,7 @@ export function buildPostbox() {
   flap.add(new THREE.Mesh(profile(lip, FW), red));             // same width as the panel, never wider
   hood.add(flap);
   const cheek = new THREE.Shape([
-    new THREE.Vector2(0, HB + 0.3), new THREE.Vector2(Q - 0.6, HB + 0.3), new THREE.Vector2(Q - 0.6, HT - 1.0), new THREE.Vector2(0, HT - 0.6),
+    new THREE.Vector2(0, HB + 0.3), new THREE.Vector2(P - 0.2, HB + 0.3), new THREE.Vector2(P - 0.2, HT - 1.75), new THREE.Vector2(0, HT - 0.3),
   ]);
   for (const s of [-1, 1]) {
     const c = new THREE.Mesh(profile(cheek, 0.7), red);
