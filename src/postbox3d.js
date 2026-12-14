@@ -185,18 +185,19 @@ export function buildPostbox() {
   // the cheeks. It hangs from a pin under the roof; you hold the scooped
   // lip from below and flip the whole thing up.
   const flap = new THREE.Group();
-  const Q = P - 0.75;                                                  // lip edge stays behind the cheek fronts
+  const Q = P - 0.75;                                                  // the panel sits back from the cheek fronts
   const flapTop = HT - 2.7, flapBottom = HB + 2.2, FW = HW - 2.0;
   const panel = rbox(FW, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, Q - 1.4);
   panel.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
   flap.add(panel);
   const lip = new THREE.Shape();
+  const L = P - 0.1;                                                   // the lip's edge pokes out about half a cm
   lip.moveTo(Q - 1.25, HB + 2.6);
-  lip.quadraticCurveTo(Q - 1.1, HB + 1.2, Q + 0.3, HB + 1.05);        // scoops out
-  lip.quadraticCurveTo(Q + 0.6, HB + 0.9, Q + 0.6, HB + 0.55);        // rounded edge
-  lip.quadraticCurveTo(Q + 0.6, HB, Q + 0.05, HB);
-  lip.quadraticCurveTo(Q - 0.45, HB, Q - 0.45, HB + 0.5);
-  lip.quadraticCurveTo(Q - 1.3, HB + 0.9, Q - 1.6, HB + 2.4);
+  lip.quadraticCurveTo(Q - 1.0, HB + 1.2, L + 0.3, HB + 1.05);        // scoops out
+  lip.quadraticCurveTo(L + 0.6, HB + 0.9, L + 0.6, HB + 0.55);        // rounded edge
+  lip.quadraticCurveTo(L + 0.6, HB, L + 0.05, HB);
+  lip.quadraticCurveTo(L - 0.45, HB, L - 0.45, HB + 0.5);
+  lip.quadraticCurveTo(Q - 1.3, HB + 0.8, Q - 1.6, HB + 2.4);
   flap.add(new THREE.Mesh(profile(lip, FW), red));
   hood.add(flap);
   const cheek = new THREE.Shape([
