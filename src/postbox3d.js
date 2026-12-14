@@ -290,9 +290,8 @@ export function buildPostbox() {
   const tex = new THREE.TextureLoader().load(labelJpg);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  body.add(rbox(22.8, 9.4, 0.2, 0.1, new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.4 }), 0, 17.7, doorFront));
   const label = new THREE.Mesh(new THREE.PlaneGeometry(22, 8.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3 }));
-  label.position.set(0, 17.7, doorFront + 0.12);
+  label.position.set(0, 17.7, doorFront + 0.02);
   label.userData.paint = true;
   body.add(label);
 
