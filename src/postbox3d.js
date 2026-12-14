@@ -2,7 +2,9 @@
 // Built with three.js from simple shapes. All units are centimetres.
 // Overall size from the PostNord auction listings on Lauritz.com:
 // about 78 cm high, 44.5 cm wide and 34 cm deep. Everything on the front
-// (hood, door, crest, label) is scaled from Ed's photo assets/box-front.jpg.
+// (hood, door, crest, label) is scaled from Ed's photo assets/box-front.jpg,
+// and the slot hood, door and lock were redone in Dec 2026 from straight-on
+// photos of the box at Labitat (the hood is about 37 cm wide, 10.6 cm tall).
 //
 // Build: npm run build:box  ->  assets/postbox3d.js (one classic script, so
 // it also works when index.html is opened straight from disk).
@@ -123,15 +125,20 @@ export function buildPostbox() {
   lipGeo.translate(0, 0, FRONT - 0.1);
   body.add(new THREE.Mesh(lipGeo, red));
 
-  // Letter slot hood: top lip, flap, side cheeks and bottom ledge.
+  // Letter slot hood, from the 2026-12 photos of the Labitat box: a roof with
+  // a short front flange, the slot as a dark gap under it, the flap hanging
+  // back behind the face, a rounded bottom rail and a cheek at each end.
+  const HT = 56.2, HB = 45.6, HW = 36.8, P = 5.0;  // top, bottom, width, reach
   const hood = new THREE.Group();
   hood.position.z = FRONT;
-  hood.add(rbox(36.6, 1.3, 5.4, 0.4, red, 0, 55.4, 2.6));      // top lip
-  hood.add(rbox(35.0, 7.4, 0.8, 0.3, red, 0, 51.0, 3.7));      // flap
-  hood.add(rbox(0.9, 9.4, 4.8, 0.3, red, -17.75, 50.9, 2.3));  // cheeks
-  hood.add(rbox(0.9, 9.4, 4.8, 0.3, red, 17.75, 50.9, 2.3));
-  hood.add(rbox(36.6, 1.1, 4.8, 0.35, red, 0, 46.6, 2.3));     // bottom ledge
-  hood.add(rbox(34.4, 0.9, 0.3, 0.1, black, 0, 54.5, 3.9));    // the slot
+  hood.add(rbox(HW, 0.5, P, 0.2, red, 0, HT - 0.25, P / 2));              // roof
+  hood.add(rbox(HW, 1.9, 0.5, 0.2, red, 0, HT - 0.95, P - 0.25));          // front flange
+  hood.add(rbox(HW - 2.2, HT - HB - 0.6, 0.3, 0.1, black, 0, (HT + HB) / 2, 0.6)); // dark inside
+  const flap = rbox(HW - 2.2, 6.0, 0.4, 0.15, red, 0, 50.6, P - 1.5);
+  flap.rotation.x = -Math.atan2(0.5, 6.0);                                 // top edge further in
+  hood.add(flap);
+  hood.add(rbox(HW, 2.3, P + 0.3, 1.0, red, 0, HB + 1.15, (P + 0.3) / 2)); // bottom rail
+  for (const s of [-1, 1]) hood.add(rbox(1.1, HT - HB, P, 0.3, red, s * (HW / 2 - 0.55), (HT + HB) / 2, P / 2));
   body.add(hood);
 
   // POST lettering, painted white.
@@ -140,23 +147,61 @@ export function buildPostbox() {
   post.userData.paint = true;
   body.add(post);
 
-  // Door frame and door.
-  const frame = new THREE.Shape(rect(-16.7, 1.4, 16.7, 38.3));
-  frame.holes.push(new THREE.Path(rect(-14.7, 2.1, 14.7, 36.3)));
-  const frameGeo = new THREE.ExtrudeGeometry(frame, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 2 });
-  frameGeo.translate(0, 0, FRONT);
+  // Door: a raised frame with a chamfered edge, and the door sitting a little
+  // lower inside it with a thin shadow gap all round.
+  const frame = new THREE.Shape(rect(-15.7, 2.1, 15.7, 38.1));
+  frame.holes.push(new THREE.Path(rect(-14.6, 3.5, 14.6, 37.0)));
+  const frameGeo = new THREE.ExtrudeGeometry(frame, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 1 });
+  frameGeo.translate(0, 0, FRONT + 0.3);
   body.add(new THREE.Mesh(frameGeo, red));
-  body.add(rbox(29.2, 34.0, 0.6, 0.2, red, 0, 19.2, FRONT + 0.2));
+  body.add(rbox(28.4, 33.7, 0.1, 0.02, black, 0, 19.75, FRONT + 0.15));     // gap
+  body.add(rbox(27.8, 33.1, 0.6, 0.15, red, 0, 19.75, FRONT + 0.5));        // door
+  const doorFront = FRONT + 0.8;
 
-  // Lock and the little service window above it.
-  const doorFront = FRONT + 0.5;
-  body.add(rbox(1.9, 2.9, 0.4, 0.15, redDark, 0, 29.0, doorFront + 0.1));
-  const key = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 20), black);
-  key.rotation.x = Math.PI / 2;
-  key.position.set(0, 29.5, doorFront + 0.32);
+  // Collection-day window, then the lock plate with its keyhole.
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xcfcfcf, roughness: 0.3, metalness: 0.8 });
+  body.add(rbox(3.3, 3.1, 0.3, 0.12, chrome, 0, 32.7, doorFront + 0.1));
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.4), white);
+  card.position.set(0, 32.7, doorFront + 0.27);
+  card.userData.paint = true;
+  body.add(card);
+
+  const LOCK_Y = 29.0;
+  const plate = new THREE.Shape(rect(-1.0, -1.45, 1.0, 1.45));
+  const kh = new THREE.Path();
+  const a = Math.asin(0.14 / 0.33);                                       // where the slot meets the circle
+  kh.moveTo(-0.24, -0.85);
+  kh.lineTo(-0.14, 0.35 - 0.33 * Math.cos(a));
+  kh.absarc(0, 0.35, 0.33, -Math.PI / 2 - a, -Math.PI / 2 + a - 2 * Math.PI, true);
+  kh.lineTo(0.24, -0.85);
+  kh.closePath();
+  plate.holes.push(kh);
+  const plateGeo = new THREE.ExtrudeGeometry(plate, { depth: 0.25, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelSegments: 2 });
+  plateGeo.translate(0, LOCK_Y, doorFront + 0.1);
+  body.add(new THREE.Mesh(plateGeo, redDark));
+  body.add(rbox(1.0, 1.9, 0.1, 0.02, black, 0, LOCK_Y - 0.1, doorFront + 0.06)); // dark behind the keyhole
+
+  // The hand-made brass key, left in the lock (not in the STL).
+  const brass = new THREE.MeshStandardMaterial({ color: 0xd4b25c, roughness: 0.28, metalness: 0.9 });
+  const key = new THREE.Group();
+  key.position.set(0, LOCK_Y + 0.35, doorFront + 0.3);
+  const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 3.2, 20), brass);
+  shank.rotation.x = Math.PI / 2;
+  shank.position.z = 1.6;
+  key.add(shank);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.6, 20), brass);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.z = 3.3;
+  key.add(collar);
+  const band = new THREE.LatheGeometry([
+    new THREE.Vector2(1.5, -0.32), new THREE.Vector2(1.68, -0.32), new THREE.Vector2(1.68, 0.32), new THREE.Vector2(1.5, 0.32), new THREE.Vector2(1.5, -0.32),
+  ], 48);
+  const ring = new THREE.Mesh(band, brass);
+  ring.rotation.z = Math.PI / 2;                                           // ring stands in the y-z plane
+  ring.position.z = 3.6 + 1.5;
+  key.add(ring);
+  key.traverse((o) => { o.userData.noPrint = true; });
   body.add(key);
-  body.add(rbox(0.32, 0.9, 0.2, 0.05, black, 0, 29.0, doorFront + 0.32));
-  body.add(rbox(2.6, 2.1, 0.25, 0.1, new THREE.MeshStandardMaterial({ color: 0xd8d8d4, roughness: 0.35 }), 0, 33.1, doorFront + 0.05));
 
   // Chaos Post label in its window on the door (texture from Ed's photo).
   const tex = new THREE.TextureLoader().load(labelJpg);
@@ -186,13 +231,17 @@ export function buildPostbox() {
   return box;
 }
 
-// Binary STL in millimetres, flat paint (lettering, label) left out.
+// Binary STL in millimetres. Flat paint (lettering, label, card) and the key
+// are left out.
 export function exportSTL(model) {
   const clone = model.clone(true);
   clone.scale.setScalar(10);
-  clone.rotation.x = Math.PI / 2;    // z up, as slicers expect
+  clone.rotation.set(Math.PI / 2, 0, 0);  // z up, as slicers expect, front facing -y (not the viewer's turn)
   clone.updateMatrixWorld(true);
-  clone.traverse((o) => { if (o.isMesh && o.userData.paint) o.visible = false; });
+  // STLExporter ignores .visible, so take those meshes out of the clone
+  const skip = [];
+  clone.traverse((o) => { if (o.isMesh && (o.userData.paint || o.userData.noPrint)) skip.push(o); });
+  skip.forEach((o) => o.removeFromParent());
   const s = new THREE.Scene();
   s.add(clone);
   s.updateMatrixWorld(true);
