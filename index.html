@@ -165,6 +165,18 @@ sup a:hover{text-decoration:underline}
 .box3d canvas:active{cursor:grabbing}
 .box3d .ver{position:absolute;right:11%;bottom:11%;z-index:1;font-size:13px;font-weight:500;line-height:1;color:var(--muted);pointer-events:none}
 .model a.u{color:var(--red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* the lock and the key */
+.lock{padding-top:0}
+.lock .split .ph{aspect-ratio:4/3}
+.lockrow{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);margin-top:64px}
+.lockrow figure{min-width:0}
+.lockrow .v .ph{aspect-ratio:16/9}
+.lockrow .c .ph{aspect-ratio:auto;height:100%}
+.lockrow .c{display:flex;flex-direction:column}
+.lockrow .c .ph{flex:1;position:relative;min-height:0}
+.lockrow .c img{position:absolute;inset:0}
+.lockrow video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+@media (max-width:700px){.lockrow{grid-template-columns:1fr;margin-top:40px}.lockrow .c .ph{aspect-ratio:3/4;flex:none}.lockrow .c img{position:static}}
 .roundel.bx svg{width:46%;transform:none;color:var(--gold)}
 
 /* bornhack */
@@ -447,14 +459,31 @@ const HERO_TIMING = { holdOriginal: 2500, holdLost: 5000, holdChaos: 5000, glitc
     <div>
       <h2>The box in 3D</h2>
       <p class="lede">A 3D model of the postbox with the new logo. The size comes from the auction listings: about 78 cm high, 44.5 cm wide and 34 cm deep. Drag it to turn it around.</p>
-      <p class="body">The model can be downloaded as an <a class="u" href="assets/chaos-postbox.stl" download>STL file</a> for 3D printing, in millimetres at full size, so scale it down first.</p>
+      <p class="body">The letter slot and the door were redone from photos of our box, and the brass key is in the lock. The model can be downloaded as an <a class="u" href="assets/chaos-postbox.stl" download>STL file</a> for 3D printing, in millimetres at full size, so scale it down first. The key is left out of the STL.</p>
     </div>
-    <div class="box3d" data-postbox3d><img src="assets/box-front.jpg" alt="The postbox with the new logo" loading="lazy"><span class="ver">v1</span></div>
+    <div class="box3d" data-postbox3d><img src="assets/box-front.jpg" alt="The postbox with the new logo" loading="lazy"><span class="ver">v2.0</span></div>
   </div>
 </section>
 <script>
 (function(){var el=document.querySelector('[data-postbox3d]');if(!el)return;function go(){var s=document.createElement('script');s.src='assets/postbox3d.js';document.body.appendChild(s)}if(!('IntersectionObserver' in window))return go();var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'600px'});io.observe(el)})();
 </script>
+
+<section class="lock" id="lock">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2>The lock and the key</h2>
+        <p class="lede">The box came without a key. A Labitat member worked out the key from the lock itself and made one by hand, in brass. So the key was made at Labitat too.</p>
+        <p class="body">The lock has since been updated and now has a clear cover on the inside of the door, so you can see what the key does when it turns.</p>
+      </div>
+      <figure><div class="ph"><img src="assets/key-brass.jpg" alt="The hand-made brass key, held in front of the lock" loading="lazy"></div><figcaption>The brass key.</figcaption></figure>
+    </div>
+    <div class="lockrow">
+      <figure class="v"><div class="ph"><video src="assets/key-turning.mp4" poster="assets/key-turning-poster.jpg" controls muted loop playsinline preload="none" aria-label="The brass key turning in the lock, seen through the clear cover"></video></div><figcaption>The key turning in the lock.</figcaption></figure>
+      <figure class="c"><div class="ph"><img src="assets/lock-cover.jpg" alt="The lock behind its clear cover on the inside of the postbox door" loading="lazy"></div><figcaption>The lock on the inside of the door.</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <section class="born" id="bornhack">
   <svg class="deco frag-born" viewBox="0 0 700 420" fill="none" aria-hidden="true"><path d="M375.1 81.2A150 150 0 0 1 571.3 -21.0" stroke="#e8192c" stroke-width="46"/><path d="M362.8 251.0A120 120 0 0 1 209.0 322.8" stroke="#fcd214" stroke-width="40"/><path d="M562.4 433.4A110 110 0 0 1 504.7 275.0" stroke="#2ea444" stroke-width="38"/><path d="M165.0 -17.9A90 90 0 0 1 197.9 105.0" stroke="#0060aa" stroke-width="34"/></svg>
@@ -507,7 +536,7 @@ const HERO_TIMING = { holdOriginal: 2500, holdLost: 5000, holdChaos: 5000, glitc
     <li id="ref-1">[1] Labitat: <a href="https://labitat.dk/">labitat.dk</a></li>
     <li id="ref-2">[2] Chaos Post: <a href="https://chaospost.de/">chaospost.de</a></li>
   </ol>
-  <p>Logo and photos by Revillo (a.k.a. Ed). Made at Labitat, Copenhagen. This is a parody and has nothing to do with any postal service.</p>
+  <p>Logo and photos by Revillo (a.k.a. Ed). Brass key and lock video by a Labitat member. Made at Labitat, Copenhagen. This is a parody and has nothing to do with any postal service.</p>
   <a class="labitat" href="https://labitat.dk/" aria-label="Labitat"><img src="assets/labitat-logo.svg" alt="Labitat" width="72" height="69"></a>
 </div></footer>
 </body>
