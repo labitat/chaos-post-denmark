@@ -68,21 +68,17 @@ function profile(shape, width) {
   return g;
 }
 
-// Picture-frame moulding: rings of the frame rectangle, each inset by a
-// fraction of the rail width at a height z; neighbouring rings are joined,
-// which gives mitred corners for free.
-function moulding(f, rings) {
-  const ring = ([k, z]) => {
-    const x0 = f.x0 + k * f.l, x1 = f.x1 - k * f.r, y0 = f.y0 + k * f.b, y1 = f.y1 - k * f.t;
-    return [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
-  };
-  const rs = rings.map(ring), pos = [];
-  for (let i = 0; i < rs.length - 1; i++) {
-    for (let j = 0; j < 4; j++) {
-      const a = rs[i][j], b = rs[i][(j + 1) % 4], c = rs[i + 1][(j + 1) % 4], d = rs[i + 1][j];
-      pos.push(...a, ...b, ...c, ...a, ...c, ...d);
-    }
+// A raised shape with sloped sides: the base polygon at height 0 is joined
+// to the top polygon (same number of corners, anticlockwise) at height z,
+// and the top is closed with a flat cap. Corners come out mitred.
+function loft(base, top, z) {
+  const pos = [], n = base.length;
+  for (let j = 0; j < n; j++) {
+    const a = base[j], b = base[(j + 1) % n], c = top[(j + 1) % n], d = top[j];
+    pos.push(a[0], a[1], 0, b[0], b[1], 0, c[0], c[1], z, a[0], a[1], 0, c[0], c[1], z, d[0], d[1], z);
   }
+  const pts = top.map(([x, y]) => new THREE.Vector2(x, y));
+  for (const f of THREE.ShapeUtils.triangulateShape(pts, [])) for (const i of f) pos.push(top[i][0], top[i][1], z);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
@@ -214,16 +210,30 @@ export function buildPostbox() {
   post.userData.paint = true;
   body.add(post);
 
-  // Door frame: a mitred moulding that runs down to the base, with a narrow
-  // flat on the outside and a wide face sloping down to the door, which
-  // sits inside it with a thin gap all round.
-  const F = { x0: -16.2, x1: 16.2, y0: 0, y1: 37.0, l: 2.0, r: 2.0, t: 2.1, b: 1.5 };
-  const frameMesh = new THREE.Mesh(moulding(F, [[0, 0], [0, 1.0], [0.08, 1.2], [0.25, 1.25], [1, 0.6], [1, 0.1]]), red);
+  // Door frame: three rails (top and sides) that belong to the box. Each
+  // rises from the box face on a slope to a crest at its inner edge, then
+  // drops straight to the door; the side rails end in a slope at the base.
+  // The door is hinged at the bottom and folds down, and the raised bar
+  // along its bottom edge is part of the door, not of the frame.
+  const F = { x0: -16.2, x1: 16.2, y0: 0, y1: 37.0, l: 2.0, r: 2.0, t: 2.1, b: 2.0 };
+  const xi0 = F.x0 + F.l, xi1 = F.x1 - F.r, yi1 = F.y1 - F.t, RISE = 1.2, SLOPE = 1.3;
+  const uShape = (o, e) => [                                            // o: outer inset, e: inset of the rail ends
+    [F.x0 + o, F.y0 + e], [xi0, F.y0 + e], [xi0, yi1], [xi1, yi1], [xi1, F.y0 + e], [F.x1 - o, F.y0 + e], [F.x1 - o, F.y1 - o], [F.x0 + o, F.y1 - o],
+  ];
+  const frameMesh = new THREE.Mesh(loft(uShape(0, 0), uShape(SLOPE, 1.1), RISE), red);
   frameMesh.position.z = FRONT;
   body.add(frameMesh);
-  const dw = F.x1 - F.x0 - F.l - F.r, dh = F.y1 - F.y0 - F.t - F.b, dy = F.y0 + F.b + dh / 2;
-  body.add(rbox(dw, dh, 0.1, 0.02, black, 0, dy, FRONT + 0.1));                 // gap
-  body.add(rbox(dw - 0.3, dh - 0.3, 0.5, 0.12, red, 0, dy, FRONT + 0.25));      // door
+  const dw = xi1 - xi0, dh = yi1 - F.y0;
+  body.add(rbox(dw, dh, 0.1, 0.02, black, 0, F.y0 + dh / 2, FRONT + 0.1));                              // gap
+  const door = new THREE.Group();
+  door.add(rbox(dw - 0.3, dh - F.b, 0.5, 0.12, red, 0, F.y0 + F.b + (dh - F.b) / 2 - 0.1, FRONT + 0.25));
+  const bx0 = xi0 + 0.15, bx1 = xi1 - 0.15, by1 = F.y0 + F.b;
+  const bar = new THREE.Mesh(loft(
+    [[bx0, F.y0], [bx1, F.y0], [bx1, by1], [bx0, by1]],
+    [[bx0, F.y0 + 1.1], [bx1, F.y0 + 1.1], [bx1, by1], [bx0, by1]], RISE), red);
+  bar.position.z = FRONT;
+  door.add(bar);
+  body.add(door);
   const doorFront = FRONT + 0.5;
 
   // Collection-day window, then the lock plate with its keyhole.
