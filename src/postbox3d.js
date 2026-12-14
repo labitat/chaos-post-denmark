@@ -181,27 +181,26 @@ export function buildPostbox() {
   roof.lineTo(0, HT - 0.5);
   hood.add(new THREE.Mesh(profile(roof, HW), red));
   hood.add(rbox(HW - 2.2, HT - HB - 2.6, 0.3, 0.1, black, 0, (HT + HB) / 2 + 0.4, 0.6)); // dark inside
-  // The flap is one piece with its lip: you hold the rounded lip from below
-  // and flip the whole thing up. The panel hangs between the cheeks, the
-  // lip angles out under them and ends in a rounded edge.
+  // The flap is one piece with its lip and sits inside the frame, between
+  // the cheeks. It hangs from a pin under the roof; you hold the scooped
+  // lip from below and flip the whole thing up.
   const flap = new THREE.Group();
-  const flapTop = HT - 2.7, flapBottom = HB + 2.2;
-  const panel = rbox(HW - 2.0, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, P - 1.4);
+  const Q = P - 0.75;                                                  // lip edge stays behind the cheek fronts
+  const flapTop = HT - 2.7, flapBottom = HB + 2.2, FW = HW - 2.0;
+  const panel = rbox(FW, flapTop - flapBottom, 0.35, 0.12, red, 0, (flapTop + flapBottom) / 2, Q - 1.4);
   panel.rotation.x = -Math.atan2(0.3, flapTop - flapBottom);
   flap.add(panel);
   const lip = new THREE.Shape();
-  lip.moveTo(P - 1.25, HB + 2.5);
-  lip.lineTo(P + 0.3, HB + 1.05);                                     // angled out
-  lip.quadraticCurveTo(P + 0.6, HB + 0.9, P + 0.6, HB + 0.55);        // rounded edge
-  lip.quadraticCurveTo(P + 0.6, HB, P + 0.05, HB);
-  lip.quadraticCurveTo(P - 0.45, HB, P - 0.45, HB + 0.5);
-  lip.quadraticCurveTo(P - 0.45, HB + 0.8, P - 0.25, HB + 1.0);
-  lip.lineTo(P - 1.6, HB + 2.25);
-  flap.add(new THREE.Mesh(profile(lip, HW + 0.2), red));
+  lip.moveTo(Q - 1.25, HB + 2.6);
+  lip.quadraticCurveTo(Q - 1.1, HB + 1.2, Q + 0.3, HB + 1.05);        // scoops out
+  lip.quadraticCurveTo(Q + 0.6, HB + 0.9, Q + 0.6, HB + 0.55);        // rounded edge
+  lip.quadraticCurveTo(Q + 0.6, HB, Q + 0.05, HB);
+  lip.quadraticCurveTo(Q - 0.45, HB, Q - 0.45, HB + 0.5);
+  lip.quadraticCurveTo(Q - 1.3, HB + 0.9, Q - 1.6, HB + 2.4);
+  flap.add(new THREE.Mesh(profile(lip, FW), red));
   hood.add(flap);
-  hood.add(rbox(HW - 0.4, 0.5, P - 1.9, 0.15, red, 0, HB + 1.7, (P - 1.9) / 2)); // sill behind the lip
   const cheek = new THREE.Shape([
-    new THREE.Vector2(0, HB + 1.6), new THREE.Vector2(P - 0.6, HB + 1.6), new THREE.Vector2(P - 0.6, HT - 1.3), new THREE.Vector2(0, HT - 0.6),
+    new THREE.Vector2(0, HB), new THREE.Vector2(P - 0.1, HB), new THREE.Vector2(P - 0.1, HT - 1.3), new THREE.Vector2(0, HT - 0.6),
   ]);
   for (const s of [-1, 1]) {
     const c = new THREE.Mesh(profile(cheek, 0.7), red);
